@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат | KaL</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .welcome {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .logout-link {
+            color: #ff5252;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .logout-link:hover {
+            text-decoration: underline;
+        }
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .own-message {
+            background: #e3f2fd;
+            text-align: right;
+            margin-left: 20%;
+        }
+        .other-message {
+            background: #f1f1f1;
+            margin-right: 20%;
+        }
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .message-time {
+            font-size: 12px;
+            color: #888;
+        }
+        .input-form {
+            display: flex;
+            gap: 10px;
+        }
+        .input-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .input-form button {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .empty-chat {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+        .flash-message {
+            background: #ffeb3b;
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .flash-error {
+            background: #ff5252;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category == 'error' %}flash-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="header">
+            <div class="welcome">Привет, {{ fname }} {{ lname }}!</div>
+            <div>
+                <a href="{{ url_for('logout') }}" class="logout-link">🚪 Выйти</a>
+                <a href="{{ url_for('profile') }}" style="margin-left: 15px; color: #667eea; text-decoration: none;">👤 Профиль</a>
+            </div>
+        </div>
+
+        <div class="messages">
+            {% if messages %}
+                {% for msg in messages %}
+                    {% if msg['user_id'] == session['user_id'] %}
+                        <div class="message own-message">
+                            <div class="message-content">{{ msg['content'] }}</div>
+                            <div class="message-time">{{ msg['timestamp'] }}</div>
+                        </div>
+                    {% else %}
+                        <div class="message other-message">
+                            <div class="message-header">{{ msg['fname'] }} {{ msg['lname'] }}</div>
+                            <div class="message-content">{{ msg['content'] }}</div>
+                            <div class="message-time">{{ msg['timestamp'] }}</div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-chat">Пока нет сообщений. Напишите первым!</div>
+            {% endif %}
+        </div>
+
+        <form method="POST" class="input-form">
+            <input type="text" name="message" required placeholder="Введите ваше сообщение...">
+            <button type="submit">Отправить</button>
+        </form>
+    </div>
+</body>
+</html>
